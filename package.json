@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "docker:build": "docker build -t cccat22_backend docker",
+    "docker:run": "docker run -it -v $(pwd)/.:/app cccat22_backend bash",
+    "compose:up": "docker compose -f docker/compose.yaml up -d --build",
+    "compose:down": "docker compose -f docker/compose.yaml -v down",
+    "compose:exec": "docker compose -f docker/compose.yaml exec -it backend bash"
   },
   "keywords": [],
   "author": "",
