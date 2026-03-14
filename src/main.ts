@@ -1,6 +1,10 @@
 import express, { Request, Response } from "express";
 import crypto from "node:crypto";
 import pgp from "pg-promise";
+import { validateCpf } from "./validateCpf";
+import { validatePassword } from "./validatePassword";
+import { validateEmail } from "./validateEmail";
+import { validateName } from "./validateName";
 
 const app = express();
 app.use(express.json());
@@ -11,6 +15,22 @@ app.post("/signup", async (req: Request, res: Response) => {
   const account = req.body;
   console.log("/signup", account);
   const accountId = crypto.randomUUID();
+  if (!validateName(account.name)) {
+    res.status(422).json({ message: "Invalid name" });
+    return;
+  }
+  if (!validateEmail(account.email)) {
+    res.status(422).json({ message: "Invalid email" });
+    return;
+  }
+  if (!validateCpf(account.document)) {
+    res.status(422).json({ message: "Invalid document" });
+    return;
+  }
+  if (!validatePassword(account.password)) {
+    res.status(422).json({ message: "Invalid password" });
+    return;
+  }
   await connection.query("insert into ccca.account (account_id, name, email, document, password) values ($1, $2, $3, $4, $5)", [accountId, account.name, account.email, account.document, account.password]);
   res.json({ accountId });
 });
