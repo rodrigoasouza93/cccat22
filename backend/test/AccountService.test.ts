@@ -1,6 +1,11 @@
-import axios from "axios";
+import { AccountDAOMemory } from "../src/AccountDAO";
+import AccountService from "../src/AccountService";
 
-axios.defaults.validateStatus = () => true;
+let accountService: AccountService
+beforeEach(() => {
+  const accountDAO = new AccountDAOMemory();
+  accountService = new AccountService(accountDAO);
+});
 
 test("Deve criar uma conta", async () => {
   const input = {
@@ -9,11 +14,9 @@ test("Deve criar uma conta", async () => {
     document: "97456321558",
     password: "asdQWE123",
   };
-  const responseSignup = await axios.post("http://localhost:3000/signup", input);
-  const outputSignup = responseSignup.data;
+  const outputSignup = await accountService.signup(input);
+  const outputGetAccount = await accountService.getAccount(outputSignup.accountId);
   expect(outputSignup.accountId).toBeDefined();
-  const responseGetAccount = await axios.get(`http://localhost:3000/accounts/${outputSignup.accountId}`);
-  const outputGetAccount = responseGetAccount.data;
   expect(outputGetAccount.name).toBe(input.name);
   expect(outputGetAccount.email).toBe(input.email);
   expect(outputGetAccount.document).toBe(input.document);
@@ -27,10 +30,7 @@ test("Não deve criar uma conta se o nome for inválido", async () => {
     document: "97456321558",
     password: "asdQWE123",
   };
-  const responseSignup = await axios.post("http://localhost:3000/signup", input);
-  expect(responseSignup.status).toBe(422);
-  const outputSignup = responseSignup.data;
-  expect(outputSignup.message).toBe("Invalid name");
+  await expect(() => accountService.signup(input)).rejects.toThrow("Invalid name");
 });
 
 test("Não deve criar uma conta se o email for inválido", async () => {
@@ -40,10 +40,7 @@ test("Não deve criar uma conta se o email for inválido", async () => {
     document: "97456321558",
     password: "asdQWE123",
   };
-  const responseSignup = await axios.post("http://localhost:3000/signup", input);
-  expect(responseSignup.status).toBe(422);
-  const outputSignup = responseSignup.data;
-  expect(outputSignup.message).toBe("Invalid email");
+  await expect(() => accountService.signup(input)).rejects.toThrow("Invalid email");
 });
 
 test("Não deve criar uma conta se o documento for inválido", async () => {
@@ -53,10 +50,7 @@ test("Não deve criar uma conta se o documento for inválido", async () => {
     document: "974563215",
     password: "asdQWE123",
   };
-  const responseSignup = await axios.post("http://localhost:3000/signup", input);
-  expect(responseSignup.status).toBe(422);
-  const outputSignup = responseSignup.data;
-  expect(outputSignup.message).toBe("Invalid document");
+  await expect(() => accountService.signup(input)).rejects.toThrow("Invalid document");
 });
 
 test("Não deve criar uma conta se a senha tiver menos de 8 caracteres", async () => {
@@ -66,8 +60,5 @@ test("Não deve criar uma conta se a senha tiver menos de 8 caracteres", async (
     document: "97456321558",
     password: "asdQWE",
   };
-  const responseSignup = await axios.post("http://localhost:3000/signup", input);
-  expect(responseSignup.status).toBe(422);
-  const outputSignup = responseSignup.data;
-  expect(outputSignup.message).toBe("Invalid password");
+  await expect(() => accountService.signup(input)).rejects.toThrow("Invalid password");
 });

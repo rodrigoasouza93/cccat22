@@ -1,6 +1,7 @@
 import { expect, describe, it } from "vitest"
 import { mount } from "@vue/test-utils";
 import App from "../App.vue"
+import { AccountGatewayMemory } from "@/AccountGateway";
 
 function sleep(time: number) {
   return new Promise((resolve) => {
@@ -12,7 +13,14 @@ function sleep(time: number) {
 
 describe("App", () => {
   it("Não deve criar uma conta se o nome for inválido", async () => {
-    const wrapper = mount(App, {});
+    const accountGateway = new AccountGatewayMemory();
+    const wrapper = mount(App, {
+      global: {
+        provide: {
+          accountGateway
+        }
+      }
+    });
     const input = {
       name: "John",
       email: "john.doe@gmail.com",
@@ -29,7 +37,14 @@ describe("App", () => {
   });
 
   it("Deve criar uma conta", async () => {
-    const wrapper = mount(App, {});
+    const accountGateway = new AccountGatewayMemory();
+    const wrapper = mount(App, {
+      global: {
+        provide: {
+          accountGateway
+        }
+      }
+    });
     const input = {
       name: "John Doe",
       email: "john.doe@gmail.com",

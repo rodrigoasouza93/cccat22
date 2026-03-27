@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { inject, ref } from "vue";
+import type AccountGateway from "./AccountGateway";
 
 const form = ref({
   name: "",
@@ -9,17 +10,11 @@ const form = ref({
   accountId: "",
   message: ""
 });
+const accountGateway = inject("accountGateway") as AccountGateway;
 
 async function signup() {
   const input = form.value;
-  const response = await fetch("http://localhost:3000/signup", {
-    method: "post",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(input)
-  });
-  const output = await response.json();
+  const output = await accountGateway.save(input);
   if (output.accountId) {
     form.value.accountId = output.accountId;
     form.value.message = "success"
